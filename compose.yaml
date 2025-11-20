@@ -1,0 +1,41 @@
+services:
+  database:
+    image: postgres:15-alpine
+    restart: always
+    container_name: database
+    networks:
+      - red
+    environment:
+      - POSTGRES_DB=dbcart
+      - POSTGRES_PASSWORD=12345
+      - POSTGRES_USER=dbcart
+      - TZ=America/Mazatlan
+    volumes:
+      - data:/var/lib/
+    #ports:
+      #- 5436:5432
+
+  backend:
+    build:
+      dockerfile: ./Dockerfile
+    restart: always
+    container_name: backend
+    depends_on:
+      - database
+    networks:
+      - red
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://database:5432/dbcart
+      - SPRING_DATASOURCE_USERNAME=dbcart
+      - SPRING_DATASOURCE_PASSWORD=12345
+      - SPRING.JPA.PROPERTIES.HIBERNATE.DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - TZ=America/Mazatlan
+    ports:
+      - 8050:8080
+
+networks:
+  red:
+
+volumes:
+  data:
